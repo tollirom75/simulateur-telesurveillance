@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-11-30",
  "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais.",
  "offers": [
   {
@@ -83,10 +83,10 @@
    "engagement": 36,
    "options": {
     "cam": {
-     "monthly": 8,
-     "upfront": 299,
-     "est": true,
-     "note": "≈ pack V2 détecteur extérieur vidéo : 299 € + 8 €/mois (sur devis)"
+     "monthly": 5,
+     "upfront": 218.9,
+     "est": false,
+     "note": "caméra Arlo Essential 3 Extérieure XL : 199 € HT (218,90 € TTC) d'installation + 5 €/mois"
     },
     "camInt": {
      "monthly": 5,
@@ -95,10 +95,10 @@
      "note": "≈ pack A3 caméra intérieure : 199 € + 5 €/mois (sur devis)"
     },
     "smoke": {
-     "monthly": 0,
-     "upfront": 99,
-     "est": true,
-     "note": "≈ 99 € d'achat"
+     "monthly": 2.5,
+     "upfront": 109.45,
+     "est": false,
+     "note": "lot de 2 détecteurs à 199 € HT + 5 €/mois, soit 109,45 € TTC + 2,50 €/mois par détecteur"
     },
     "flood": {
      "monthly": 0,
@@ -123,24 +123,16 @@
      "upfront": 219
     },
     {
-     "label": "-50 % sur l'installation des packs complémentaires (caméras, détecteurs)",
-     "start": "2026-11-09",
-     "end": "2026-11-29",
+     "label": "2 mois d'abonnement offerts + 1 produit au choix offert (caméra extérieure, ou 2 détecteurs de fumée, ou 3 badges : installation et 1 an d'abonnement du produit)",
+     "start": "2026-11-30",
+     "end": "2027-01-24",
+     "freeMonths": 2,
      "options": {
       "cam": {
-       "upfront": 149.5,
-       "note": "pack V2 : 149,50 € au lieu de 299 €, + 8 €/mois"
-      },
-      "camInt": {
-       "upfront": 99.5,
-       "note": "pack A3 : 99,50 € au lieu de 199 €, + 5 €/mois"
+       "upfront": 0,
+       "note": "caméra extérieure offerte si choisie comme produit offert (installation + 1 an d'abonnement), puis 5 €/mois"
       }
      }
-    },
-    {
-     "label": "Autre choix possible, Black Friday : 3 mois et serrure connectée offerts (non cumulable avec les remises ci-dessus, hors engagement 36 mois)",
-     "start": "2026-11-09",
-     "end": "2026-11-29"
     }
    ],
    "perks": [
