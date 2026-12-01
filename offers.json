@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais.",
  "offers": [
   {
@@ -341,15 +341,7 @@
    "bad": [
     0
    ],
-   "promos": [
-    {
-     "label": "6 mois d'abonnement offerts et installation gratuite (devis établi en novembre)",
-     "start": "2026-11-01",
-     "end": "2026-11-30",
-     "freeMonths": 6,
-     "upfront": 0
-    }
-   ],
+   "promos": [],
    "perks": []
   },
   {
@@ -543,23 +535,7 @@
     0,
     1
    ],
-   "promos": [
-    {
-     "label": "Black Friday : caméra extérieure à 189 € et détecteur de fumée à 51,50 €",
-     "start": "2026-11-16",
-     "end": "2026-11-30",
-     "options": {
-      "cam": {
-       "upfront": 189,
-       "note": "Somfy Outdoor Camera 2 : 189 € au lieu de 249 €"
-      },
-      "smoke": {
-       "upfront": 51.5,
-       "note": "détecteur de fumée connecté : 51,50 € au lieu de 77,50 €"
-      }
-     }
-    }
-   ],
+   "promos": [],
    "perks": []
   }
  ]
