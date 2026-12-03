@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais. requires = la promo ne s'applique que si le visiteur remplit la condition (livebox = client Orange Livebox Max Fibre). discount = remise {monthly, months} déduite pendant months mois.",
  "offers": [
   {
@@ -49,18 +49,6 @@
    ],
    "bad": [],
    "promos": [
-    {
-     "label": "Option caméra extérieure à 1 €/mois sans engagement, au lieu de 8 €/mois",
-     "start": "2026-11-19",
-     "end": "2026-12-02",
-     "options": {
-      "cam": {
-       "monthly": 1,
-       "upfront": 0,
-       "note": "1 €/mois sans engagement (au lieu de 8 €)"
-      }
-     }
-    },
     {
      "label": "2 mois d'abonnement offerts, en appartement comme en maison",
      "start": "2026-11-19",
