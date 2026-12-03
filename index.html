@@ -492,6 +492,8 @@ function finish(answered){
   state.dur = 36;
   render();
   if(answered) renderMine(); else document.getElementById("mine").hidden = true;
+  // Statistiques GoatCounter : questionnaire terminé ou comparatif ouvert directement.
+  try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: answered ? "questionnaire-termine" : "comparatif-direct", title: answered ? "Questionnaire terminé" : "Comparatif ouvert sans questionnaire", event: true }); }catch(e){}
   document.getElementById(answered?"mine":"simu").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
 }
 
@@ -585,5 +587,6 @@ fetch("offers.json", {cache:"no-store"}).then(r=>{ if(!r.ok) throw 0; return r.j
   document.getElementById("rows").innerHTML = '<p class="detail">Les tarifs n\'ont pas pu être chargés. Rechargez la page.</p>';
 });
 </script>
+<script data-goatcounter="https://tollirom.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
