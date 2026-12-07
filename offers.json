@@ -1,6 +1,6 @@
 {
  "updated": "2026-12-03",
- "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais. requires = la promo ne s'applique que si le visiteur remplit la condition (livebox = client Orange Livebox Max Fibre). discount = remise {monthly, months} déduite pendant months mois.",
+ "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais. requires = la promo ne s'applique que si le visiteur remplit la condition (livebox = client Orange Livebox Max Fibre). discount = remise {monthly, months} déduite pendant months mois. discount.months null = remise pendant toute la durée du contrat, dès la souscription. Option na:true = non proposée par l'opérateur ; max = quantité maximale proposée.",
  "offers": [
   {
    "id": "orange",
@@ -56,13 +56,13 @@
      "freeMonths": 2
     },
     {
-     "label": "-20 €/mois sur votre facture internet pour les clients Livebox Max Fibre",
+     "label": "-20 €/mois sur votre facture internet Orange pendant toute la durée de votre contrat Maison Protégée, pour les clients Livebox Max Fibre. Offre valable pour une souscription",
      "start": "2026-11-19",
      "end": "2027-02-03",
      "requires": "livebox",
      "discount": {
       "monthly": 20,
-      "months": 12
+      "months": null
      }
     }
    ],
@@ -102,7 +102,8 @@
      "monthly": 0,
      "upfront": 0,
      "est": false,
-     "note": "non proposé dans le catalogue Verisure"
+     "note": "non proposé dans le catalogue Verisure",
+     "na": true
     }
    },
    "chips": [
@@ -310,14 +311,16 @@
      "monthly": 0,
      "upfront": 0,
      "est": false,
-     "note": "non proposée sur le site Nexecur"
+     "note": "non proposée sur le site Nexecur",
+     "na": true
     },
     "camInt": {
      "monthly": 0,
      "upfront": 0,
      "est": false,
      "included": 1,
-     "note": "1 caméra HD intégrée à la centrale ; caméra supplémentaire non proposée"
+     "note": "1 caméra HD intégrée à la centrale ; caméra supplémentaire non proposée",
+     "max": 1
     },
     "smoke": {
      "monthly": 0,

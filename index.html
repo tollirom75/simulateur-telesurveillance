@@ -44,7 +44,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4vw,2.4rem)
 .toggle[aria-pressed="true"] .sw::after{transform:translateX(16px)}
 @media (prefers-reduced-motion:reduce){.toggle .sw,.toggle .sw::after{transition:none}}
 
-.hero{background:var(--accent-soft);border:2px solid var(--accent);border-radius:16px;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.hero{background:var(--accent-soft);border:2px solid var(--accent);border-radius:16px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,320px);gap:18px;align-items:center}
 .hero .tag{display:inline-block;background:var(--accent);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:99px}
 .hero h2{font-family:var(--display);font-weight:700;font-size:1.5rem;margin:8px 0 4px}
 .hero ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.92rem}
@@ -300,6 +300,8 @@ function effective(o){
 }
 
 function compute(o){
+  // Options demandées mais non proposées par l'opérateur (ou en quantité insuffisante) : signalées et classées après.
+  const missing = picked().filter(x=>{ const op=o.options[x.k]; return op.na || (op.max!=null && x.q>op.max); }).map(x=>x.label.toLowerCase());
   const sel = picked().map(x=>optCost(o.options[x.k], x.q));
   const anyCam = state.opts.cam>0 || state.opts.camInt>0;
   const months = Math.max(state.dur, o.engagement);
@@ -310,10 +312,11 @@ function compute(o){
   const upfront = base + optBuy;
   const free = Math.min(o.freeMonths, months);
   const subs = monthly * (months - free);
-  const discM = o.discount ? Math.min(o.discount.months, months - free) : 0;
+  // Remise appliquée dès la souscription, mois offerts compris ; months null = toute la durée du contrat.
+  const discM = o.discount ? (o.discount.months ? Math.min(o.discount.months, months) : months) : 0;
   const discMonthly = o.discount ? o.discount.monthly : 0;
   const disc = discMonthly * discM;
-  return { months, free, monthly, upfront, base, optBuy, subs, disc, discM, discMonthly, total: upfront + subs - disc, anyCam,
+  return { missing, months, free, monthly, upfront, base, optBuy, subs, disc, discM, discMonthly, total: upfront + subs - disc, anyCam,
     est: sel.some(x=>x.est), locked: o.engagement > state.dur, hasOpts: sel.length>0 };
 }
 
@@ -324,7 +327,7 @@ function render(){
   document.getElementById("livebox").setAttribute("aria-pressed", state.livebox);
   document.getElementById("f-livebox").hidden = !OFFERS.some(o=>(o.promos||[]).some(p=>p.requires==="livebox" && promoLive(p)));
 
-  const res = OFFERS.map(effective).map(o=>({o, r:compute(o)})).sort((a,b)=>a.r.total-b.r.total);
+  const res = OFFERS.map(effective).map(o=>({o, r:compute(o)})).sort((a,b)=>(a.r.missing.length>0)-(b.r.missing.length>0) || a.r.total-b.r.total);
   if(!res.length) return;
   const max = Math.max(...res.map(x=>x.r.total));
   const durTxt = state.dur===12 ? "1 an" : state.dur/12 + " ans";
@@ -348,7 +351,7 @@ function render(){
       <div>
         <span class="tag">Notre sélection</span>
         <h2>${me.o.name}</h2>
-        <div>Tout compris pour <b>${eur(me.r.monthly,2).replace(",00","")}/mois</b>${optList?`, avec ${optList}`:""}. ${rankFull===1?"L'offre de télésurveillance avec intervention la moins chère pour votre profil.":`N°${rankFull} des télésurveillances avec intervention pour votre profil.`}</div>
+        <div>${me.r.disc ? `Revient à <b>${eurM(me.r.monthly - me.r.discMonthly)}/mois</b>${optList?` avec ${optList}`:""}, remise Livebox Max Fibre comprise.` : `Tout compris pour <b>${eurM(me.r.monthly)}/mois</b>${optList?`, avec ${optList}`:""}.`} ${rankFull===1?"L'offre de télésurveillance avec intervention la moins chère pour votre profil.":`N°${rankFull} des télésurveillances avec intervention pour votre profil.`}</div>
         <ul>
           <li>Installation par un technicien incluse</li>
           <li>${me.r.base ? `Frais d'accès au service : ${eur(me.r.base)}` : "Frais d'accès au service offerts"}</li>
@@ -358,10 +361,11 @@ function render(){
         </ul>
       </div>
       <div class="price">
+        ${me.r.disc?`<div class="sub">Revient à</div>`:""}
         <div class="big">${eurM(me.r.monthly - me.r.discMonthly)}<small>/mois</small></div>
-        ${me.r.disc?`<div class="sub">pendant ${me.r.discM} mois avec la remise Livebox, puis ${eurM(me.r.monthly)}/mois</div>`:""}
+        ${me.r.disc?`<div class="sub">${eurM(me.r.monthly)}/mois sur votre facture Maison Protégée, moins ${eurM(me.r.discMonthly)}/mois sur votre facture internet Orange (remise client Livebox Max Fibre)</div>`:""}
         <div class="sub">${me.r.upfront?`+ ${eur(me.r.upfront)} au départ`:"0 € à payer au départ"}</div>
-        <div class="sub">Total sur ${durTxt} : ${eur(me.r.total)}, soit ${eurM(me.r.total/state.dur)}/mois</div>
+        <div class="sub">Total sur ${durTxt} : ${eur(me.r.total)}${me.r.disc?", remise comprise":""}, soit ${eurM(me.r.total/state.dur)}/mois</div>
         ${vsVeri>0?`<div class="sub" style="color:var(--good);font-weight:600;margin-top:4px">${eur(vsVeri)} de moins que Verisure</div>`:""}
       </div>${promos}`;
   }
@@ -375,6 +379,7 @@ function render(){
     const upW = r.upfront/max*100, moW = r.subs/max*100;
     const chips = o.chips.map((c,j)=>`<span class="chip ${o.bad.includes(j)?"bad":(o.featured?"ok":"")}">${c}</span>`).join("")
       + (o.perks||[]).map(p=>`<span class="chip ok">${p}</span>`).join("")
+      + (r.missing.length ? `<span class="chip bad">Non proposé : ${r.missing.join(", ")}</span>` : "")
       + (r.hasOpts ? (r.optBuy ? `<span class="chip bad">Options à acheter : ${r.est?"≈ ":""}${eur(r.optBuy)}</span>` : `<span class="chip ok">Options sans achat</span>`) : "")
       + (o.featured ? "" : o.active.map(p=>`<span class="chip ok">Promo : ${p.label}${p.end?` jusqu'au ${frDate(p.end)}`:""}</span>`).join(""));
     const lock = r.locked ? ` · engagement ${o.engagement} mois compté en entier` : "";
@@ -385,9 +390,9 @@ function render(){
       <div class="name">${o.name}${level(o)===3?'<span class="type-tag auto">Autosurveillance</span>':level(o)===1?'<span class="type-tag tele">Télésurveillance</span>':''}${quiz.has && prov() && prov().ids.includes(o.id) ? '<span class="cur-tag">Votre opérateur</span>' : ""}<small>${o.sub}</small><div class="chips">${chips}</div></div>
       <div class="barbox">
         <div class="bar" role="img" aria-label="Départ ${eur(r.upfront)}, abonnements ${eur(r.subs)}"><i class="up" style="width:${upW}%"></i><i class="mo" style="width:${moW}%"></i></div>
-        <div class="detail">${eur(r.upfront)} au départ + ${eur(r.monthly,2)} × ${r.months} mois${free}${r.disc?` − ${eur(r.discMonthly)} × ${r.discM} mois (remise Livebox)`:""}${lock}${optTxt}</div>
+        <div class="detail">${eur(r.upfront)} au départ + ${eur(r.monthly,2)} × ${r.months} mois${free}${r.disc?` − ${eur(r.discMonthly)} × ${r.discM} mois (remise sur facture internet)`:""}${lock}${optTxt}</div>
       </div>
-      <div class="total"><b>${eurM(r.monthly - r.discMonthly)}<small>/mois</small></b>${r.disc?`<span>pendant ${r.discM} mois, puis ${eurM(r.monthly)}/mois</span>`:""}<span>${r.upfront?`+ ${r.est?"≈ ":""}${eur(r.upfront)} au départ`:"0 € au départ"}</span><span>Total ${durShort()} : ${r.est?"≈ ":""}${eur(r.total)}, soit ${eurM(r.total/state.dur)}/mois</span></div>
+      <div class="total">${r.disc?`<span>Revient à</span>`:""}<b>${eurM(r.monthly - r.discMonthly)}<small>/mois</small></b>${r.disc?`<span>${eurM(r.monthly)}/mois sur la facture Maison Protégée, −${eurM(r.discMonthly)}/mois sur la facture internet</span>`:""}<span>${r.upfront?`+ ${r.est?"≈ ":""}${eur(r.upfront)} au départ`:"0 € au départ"}</span><span>Total ${durShort()} : ${r.est?"≈ ":""}${eur(r.total)}${r.disc?", remise comprise":""}, soit ${eurM(r.total/state.dur)}/mois</span></div>
     </div>`;
   }).join("");
   }).join("");
@@ -511,7 +516,7 @@ function renderMine(){
   const orange = effective(OFFERS.find(o=>o.featured));
   const r = compute(orange);                       // state.dur = 36
   const om = r.monthly, fas = r.base;
-  const priceTxt = r.disc ? `${eur(om - r.discMonthly,2)}/mois pendant ${r.discM} mois (remise Livebox), puis ${eur(om,2)}/mois` : `${eur(om,2)}/mois`;
+  const priceTxt = r.disc ? `${eurM(om - r.discMonthly)}/mois (${eurM(om)}/mois sur la facture Maison Protégée, moins ${eurM(r.discMonthly)}/mois de remise Livebox Max Fibre sur votre facture internet)` : `${eurM(om)}/mois`;
   const optList = picked().map(x=>qLabel(x).toLowerCase());
   const args = [];
   let head = "", gainHtml = "";
@@ -533,7 +538,8 @@ function renderMine(){
       stay += add; if(add>0) extra = ` en ajoutant chez ${name} les équipements en plus`;
     }
     const paid = Math.max(0, H-e-orange.freeMonths);
-    const sw = quiz.pay*e + fas + om*paid - (orange.discount ? orange.discount.monthly*Math.min(orange.discount.months, paid) : 0);
+    const cov = H - e;  // mois couverts par Orange sur 3 ans ; la remise court dès la souscription, mois offerts compris
+    const sw = quiz.pay*e + fas + om*paid - (orange.discount ? orange.discount.monthly*(orange.discount.months ? Math.min(orange.discount.months, cov) : cov) : 0);
     const gain = stay - sw;
     if(gain > 20){
       head = `En passant chez Orange${e?" à la fin de votre engagement":""}, vous pourriez économiser environ`;
@@ -561,7 +567,7 @@ function renderMine(){
   } else if(orange.active.some(p=>p.options && p.options.cam)){
     args.push(["Promo caméra extérieure", "En ce moment, l'option caméra extérieure est à 1 €/mois sans engagement, au lieu de 8 €/mois."]);
   }
-  if(orange.discount) args.unshift([`-${eur(orange.discount.monthly)}/mois sur votre facture internet`, `Client Livebox Max Fibre : ${eur(orange.discount.monthly)} de remise par mois pendant ${orange.discount.months} mois, soit ${eur(orange.discount.monthly*orange.discount.months)} au total.`]);
+  if(orange.discount) args.unshift([`-${eur(orange.discount.monthly)}/mois sur votre facture internet`, `Client Livebox Max Fibre : ${eur(orange.discount.monthly)} de remise chaque mois sur votre facture internet Orange, ${orange.discount.months ? `pendant ${orange.discount.months} mois` : "pendant toute la durée de votre contrat Maison Protégée, dès la souscription"}. Soit ${eur(orange.discount.monthly*(orange.discount.months||36))} sur 3 ans.`]);
   if(orange.freeMonths) args.unshift([`${orange.freeMonths} mois offerts en ce moment`, `Les ${orange.freeMonths} premiers mois d'abonnement Orange Maison Protégée sont offerts, soit ${eur(om*orange.freeMonths)} d'économie avec votre configuration.`]);
   args.push(["Une vraie télésurveillance", "Un centre traite vos alertes 24h/24, vérifie l'intrusion et envoie un agent si nécessaire, même si vous ne voyez pas l'alerte. En autosurveillance, c'est à vous de tout gérer."]);
   if(!quiz.has || quiz.engage!==-1) args.push(["Engagement de 12 mois", "Après la première année, vous êtes libre de partir quand vous voulez."]);
