@@ -294,7 +294,7 @@ function effective(o){
     if(p.discount) e.discount = { ...p.discount };
     if(p.monthly) Object.assign(e.monthly, p.monthly);
     if(p.upfront!=null) e.upfront = p.upfront;
-    if(p.freeMonths) e.freeMonths += p.freeMonths;
+    if(p.freeMonths){ e.freeMonths += p.freeMonths; if(p.freeBaseOnly) e.freeBaseOnly = true; }
     if(p.options) Object.entries(p.options).forEach(([k,v])=>Object.assign(e.options[k], v));
   });
   return e;
@@ -312,12 +312,14 @@ function compute(o){
   const monthly = o.monthly[state.home] + optMonthly;
   const upfront = base + optBuy;
   const free = Math.min(o.freeMonths, months);
-  const subs = monthly * (months - free);
+  // Mois offerts : sur l'abonnement de base seulement si la promo le précise (options payées dès le 1er mois).
+  const baseMonthly = o.monthly[state.home];
+  const subs = o.freeBaseOnly ? baseMonthly*(months - free) + optMonthly*months : monthly*(months - free);
   // Remise appliquée dès la souscription, mois offerts compris ; months null = toute la durée du contrat.
   const discM = o.discount ? (o.discount.months ? Math.min(o.discount.months, months) : months) : 0;
   const discMonthly = o.discount ? o.discount.monthly : 0;
   const disc = discMonthly * discM;
-  return { missing, months, free, monthly, upfront, base, optBuy, subs, disc, discM, discMonthly, total: upfront + subs - disc, anyCam,
+  return { baseMonthly, optMonthly, freeBaseOnly: !!o.freeBaseOnly, missing, months, free, monthly, upfront, base, optBuy, subs, disc, discM, discMonthly, total: upfront + subs - disc, anyCam,
     est: sel.some(x=>x.est), locked: o.engagement > state.dur, hasOpts: sel.length>0 };
 }
 
@@ -385,7 +387,7 @@ function render(){
       + (r.hasOpts ? (r.optBuy ? `<span class="chip bad">Options à acheter : ${r.est?"≈ ":""}${eur(r.optBuy)}</span>` : `<span class="chip ok">Options sans achat</span>`) : "")
       + (o.featured ? "" : o.active.map(p=>`<span class="chip ok">Promo : ${p.label}${p.end?` jusqu'au ${frDate(p.end)}`:""}</span>`).join(""));
     const lock = r.locked ? ` · engagement ${o.engagement} mois compté en entier` : "";
-    const free = r.free ? ` (dont ${r.free} offerts)` : "";
+    const free = r.free ? (r.freeBaseOnly ? `, abonnement de base offert ${r.free} mois (options payées dès le 1er mois)` : ` (dont ${r.free} offerts)`) : "";
     const optTxt = picked().map(p=>`<br>${qLabel(p)} : ${o.options[p.k].note}${p.q>1 && !o.options[p.k].included ? " (par unité)" : ""}`).join("") + (r.anyCam && o.video ? `<br>Vidéo : ${o.video.note}` : "");
     return `<div class="row ${o.featured?"me":""}">
       <div class="rank">${i+1}</div>
@@ -540,8 +542,9 @@ function renderMine(){
       stay += add; if(add>0) extra = ` en ajoutant chez ${name} les équipements en plus`;
     }
     const paid = Math.max(0, H-e-orange.freeMonths);
+    const orangeSubs = orange.freeBaseOnly ? r.baseMonthly*paid + r.optMonthly*(H-e) : om*paid;
     const cov = H - e;  // mois couverts par Orange sur 3 ans ; la remise court dès la souscription, mois offerts compris
-    const sw = quiz.pay*e + fas + om*paid - (orange.discount ? orange.discount.monthly*(orange.discount.months ? Math.min(orange.discount.months, cov) : cov) : 0);
+    const sw = quiz.pay*e + fas + orangeSubs - (orange.discount ? orange.discount.monthly*(orange.discount.months ? Math.min(orange.discount.months, cov) : cov) : 0);
     const gain = stay - sw;
     if(gain > 20){
       head = `En passant chez Orange${e?" à la fin de votre engagement":""}, vous pourriez économiser environ`;
@@ -570,7 +573,7 @@ function renderMine(){
     args.push(["Promo caméra extérieure", "En ce moment, l'option caméra extérieure est à 1 €/mois sans engagement, au lieu de 8 €/mois."]);
   }
   if(orange.discount) args.unshift([`-${eur(orange.discount.monthly)}/mois sur votre facture internet`, `Client Livebox Max Fibre : ${eur(orange.discount.monthly)} de remise chaque mois sur votre facture internet Orange, ${orange.discount.months ? `pendant ${orange.discount.months} mois` : "pendant toute la durée de votre contrat Maison Protégée, dès la souscription"}. Soit ${eur(orange.discount.monthly*(orange.discount.months||36))} sur 3 ans.`]);
-  if(orange.freeMonths) args.unshift([`${orange.freeMonths} mois offerts en ce moment`, `Les ${orange.freeMonths} premiers mois d'abonnement Orange Maison Protégée sont offerts, soit ${eur(om*orange.freeMonths)} d'économie avec votre configuration.`]);
+  if(orange.freeMonths) args.unshift([`${orange.freeMonths} mois offerts en ce moment`, `Les ${orange.freeMonths} premiers mois d'abonnement Orange Maison Protégée sont offerts${orange.freeBaseOnly?" (hors options)":""}, soit ${eur((orange.freeBaseOnly ? r.baseMonthly : om)*orange.freeMonths)} d'économie.`]);
   args.push(["Une vraie télésurveillance", "Un centre traite vos alertes 24h/24, vérifie l'intrusion et envoie un agent si nécessaire, même si vous ne voyez pas l'alerte. En autosurveillance, c'est à vous de tout gérer."]);
   if(!quiz.has || quiz.engage!==-1) args.push(["Engagement de 12 mois", "Après la première année, vous êtes libre de partir quand vous voulez."]);
 
