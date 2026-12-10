@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03",
+ "updated": "2026-12-10",
  "_doc": "Prix TTC particuliers. upfront = à payer au départ (matériel + installation + frais d'accès au service), nombre ou {appart,maison}. engagement en mois (0 = sans). options = prix hors promo de chaque option : cam (caméra extérieure), camInt (caméra intérieure), smoke (détecteur de fumée), flood (détecteur d'inondation) ; chacune {monthly, upfront, est, note}. video = service vidéo mensuel facturé une seule fois dès qu'une caméra est choisie. promos : appliquées automatiquement entre start et end (inclus, AAAA-MM-JJ, end null = jusqu'à nouvel ordre). Champs possibles d'une promo : label, start, end, monthly {appart,maison}, upfront, freeMonths, options {cam|camInt|smoke|flood: {monthly, upfront, note}}. est:true = estimation. featured:true = offre mise en avant. intervention:true = un agent peut être envoyé par le centre de télésurveillance. perks = avantages à afficher en vert (garanties, services inclus). auto:true = autosurveillance (aucun centre de télésurveillance : l'abonné gère seul ses alertes). Prix d'option = prix par unité ; included = nombre d'unités incluses sans frais. requires = la promo ne s'applique que si le visiteur remplit la condition (livebox = client Orange Livebox Max Fibre). discount = remise {monthly, months} déduite pendant months mois. discount.months null = remise pendant toute la durée du contrat, dès la souscription. Option na:true = non proposée par l'opérateur ; max = quantité maximale proposée. freeBaseOnly:true = les mois offerts ne portent que sur l'abonnement de base ; les options restent payées dès le premier mois.",
  "offers": [
   {
@@ -545,7 +545,13 @@
     0,
     1
    ],
-   "promos": [],
+   "promos": [
+    {
+     "label": "Noël : 15 % de remise sur une sélection de produits et livraison offerte (kit et détecteur de fumée hors sélection à ce jour)",
+     "start": "2026-12-10",
+     "end": "2026-12-24"
+    }
+   ],
    "perks": []
   }
  ]
