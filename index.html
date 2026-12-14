@@ -108,6 +108,8 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4vw,2.4rem)
 .pill[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .pill[aria-pressed="true"]::before{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent-soft)}
 .pill:focus-visible,.qb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill:disabled{opacity:.55;cursor:not-allowed}
+.pill small{font-size:.75rem;color:var(--muted)}
 .pillq{display:inline-flex;align-items:center;gap:6px}
 .qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px}
 .qb{width:30px;height:30px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);font:600 1.05rem var(--body);cursor:pointer;line-height:1}
@@ -249,13 +251,20 @@ const today = new Date().toISOString().slice(0,10);
 const eurM = n => eur(Math.round(n*100)/100, Math.round(n*100)%100 ? 2 : 0);
 const durShort = () => state.dur===12 ? "1 an" : state.dur/12 + " ans";
 const frDate = d => d.split("-").reverse().join("/");
-const picked = () => OPTS.filter(o=>state.opts[o.k]>0).map(o=>({ ...o, q:state.opts[o.k] }));
+const picked = () => OPTS.filter(o=>state.opts[o.k]>0 && !optBlocked(o.k)).map(o=>({ ...o, q:state.opts[o.k] }));
 // Prix d'une option pour q unités : les "included" premières unités sont sans frais, le prix est unitaire.
 const optCost = (opt, q) => { const n = Math.max(0, q - (opt.included||0)); return { monthly:opt.monthly*n, upfront:opt.upfront*n, est:!!opt.est && n>0 }; };
 const qLabel = p => p.q>1 ? `${p.label} × ${p.q}` : p.label;
-function pillsHTML(src){
+// Option non proposée par l'offre mise en avant pour le logement choisi (ex. caméra extérieure Orange : formule Maison uniquement).
+function optBlocked(k){
+  const f = OFFERS.find(x=>x.featured); const h = f && f.options && f.options[k] && f.options[k].homes;
+  return !!(h && !h.includes(state.home));
+}
+function pillsHTML(src, restrict=true){
   return OPTS.map(o=>{
-    const q = src[o.k]||0;
+    const off = restrict && optBlocked(o.k);
+    const q = off ? 0 : (src[o.k]||0);
+    if(off) return `<div class="pillq"><button type="button" class="pill" data-k="${o.k}" aria-pressed="false" disabled title="Disponible uniquement avec la formule Maison">${o.label} <small>(formule Maison uniquement)</small></button></div>`;
     return `<div class="pillq"><button type="button" class="pill" data-k="${o.k}" aria-pressed="${q>0}">${o.label}</button>${q?`<span class="qty" role="group" aria-label="Quantité ${o.label.toLowerCase()}"><button type="button" class="qb" data-k="${o.k}" data-d="-1" aria-label="En retirer un">−</button><b>${q}</b><button type="button" class="qb" data-k="${o.k}" data-d="1" aria-label="En ajouter un"${q>=3?" disabled":""}>+</button></span>`:""}</div>`;
   }).join("");
 }
@@ -304,7 +313,7 @@ function compute(o){
   // Options demandées mais non proposées par l'opérateur (ou en quantité insuffisante) : signalées et classées après.
   const missing = picked().filter(x=>{ const op=o.options[x.k]; return op.na || (op.max!=null && x.q>op.max); }).map(x=>x.label.toLowerCase());
   const sel = picked().map(x=>optCost(o.options[x.k], x.q));
-  const anyCam = state.opts.cam>0 || state.opts.camInt>0;
+  const anyCam = picked().some(x=>x.k==="cam" || x.k==="camInt");
   const months = Math.max(state.dur, o.engagement);
   const optMonthly = sel.reduce((t,x)=>t+x.monthly,0) + (anyCam && o.video ? o.video.monthly : 0);
   const optBuy = sel.reduce((t,x)=>t+x.upfront,0);
@@ -326,6 +335,7 @@ function compute(o){
 function render(){
   document.querySelectorAll("#seg-home button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===state.home));
   document.querySelectorAll("#seg-dur button").forEach(b=>b.setAttribute("aria-pressed", +b.dataset.v===state.dur));
+  OPTS.forEach(({k})=>{ if(optBlocked(k)) state.opts[k] = 0; });
   document.getElementById("opts").innerHTML = pillsHTML(state.opts);
   document.getElementById("livebox").setAttribute("aria-pressed", state.livebox);
   document.getElementById("f-livebox").hidden = !OFFERS.some(o=>(o.promos||[]).some(p=>p.requires==="livebox" && promoLive(p)));
@@ -465,7 +475,7 @@ function renderQuiz(){
     const guess = quiz.pay ?? (o ? Math.round(o.monthly[state.home]) : 35);
     body = `<div class="numrow"><input id="q-pay" type="number" inputmode="decimal" min="0" step="0.5" value="${guess}" aria-label="Montant mensuel en euros"><span>€ / mois</span><button type="button" class="go" id="q-next">Continuer</button></div>`;
   } else if(st.type==="opts" || st.type==="owned"){
-    body = `<div class="pills" id="q-opts">${pillsHTML(st.type==="owned" ? quiz.owned : state.opts)}</div>
+    body = `<div class="pills" id="q-opts">${st.type==="owned" ? pillsHTML(quiz.owned, false) : pillsHTML(state.opts)}</div>
       <div><button type="button" class="go" id="q-next">${st.type==="owned" ? "Continuer" : "Voir mon résultat"}</button></div>`;
   } else {
     body = `<div class="answers">${st.choices.map(([v,l],i)=>`<button type="button" class="ans" data-i="${i}">${l}</button>`).join("")}</div>`;
@@ -480,7 +490,7 @@ function renderQuiz(){
   box.querySelectorAll(".ans").forEach(b=>b.onclick=()=>{ st.set(st.choices[+b.dataset.i][0]); next(); });
   const pills = box.querySelector("#q-opts");
   if(pills){ const src = st.type==="owned" ? quiz.owned : state.opts;
-    pills.onclick = e=>{ const hit = pillsClick(e, src); if(hit){ pills.innerHTML = pillsHTML(src); refocus(pills, hit); } }; }
+    pills.onclick = e=>{ const hit = pillsClick(e, src); if(hit){ pills.innerHTML = pillsHTML(src, st.type!=="owned"); refocus(pills, hit); } }; }
   const nx = box.querySelector("#q-next");
   if(nx) nx.onclick = ()=>{
     if(st.type==="number"){ const v = parseFloat(String(box.querySelector("#q-pay").value).replace(",", ".")); quiz.pay = isFinite(v) && v>=0 ? v : 0; }
@@ -536,7 +546,7 @@ function renderMine(){
     if(cur){
       let add = 0;
       OPTS.forEach(({k})=>{
-        const want = state.opts[k]||0, own = quiz.owned[k]||0;
+        const want = optBlocked(k) ? 0 : (state.opts[k]||0), own = quiz.owned[k]||0;
         if(want > own){ const a = optCost(cur.options[k], want), b = optCost(cur.options[k], own); add += (a.upfront-b.upfront) + (a.monthly-b.monthly)*H; }
       });
       stay += add; if(add>0) extra = ` en ajoutant chez ${name} les équipements en plus`;
@@ -567,7 +577,7 @@ function renderMine(){
     args.push(["Rien à acheter", "Centrale, détecteurs et sirène sont fournis et installés par un technicien, puis entretenus pendant tout le contrat."]);
   }
   if(optList.length){
-    const camPromo = state.opts.cam>0 && orange.active.some(p=>p.options && p.options.cam);
+    const camPromo = picked().some(x=>x.k==="cam") && orange.active.some(p=>p.options && p.options.cam);
     args.push(["Vos options en location", `${optList.join(", ").replace(/^./,c=>c.toUpperCase())} : ${eur(picked().reduce((t,p)=>t+optCost(orange.options[p.k], p.q).monthly,0),2)}/mois au total chez Orange, sans achat d'équipement.${camPromo?" La caméra extérieure est en ce moment à 1 €/mois sans engagement.":""}`]);
   } else if(orange.active.some(p=>p.options && p.options.cam)){
     args.push(["Promo caméra extérieure", "En ce moment, l'option caméra extérieure est à 1 €/mois sans engagement, au lieu de 8 €/mois."]);
